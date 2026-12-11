@@ -8,7 +8,7 @@ const userSchema = new mongoose.Schema({
   password: { type: String, required: true, select: false },
   role: { type: String, enum: ["junior", "senior", "admin"], default: "junior" },
   academicYear: { type: Number, required: true, enum: [1, 2, 3, 4] },
-});
+}, { timestamps: true }); // adds createdAt and updatedAt
 
 // Hash the password before saving it.
 userSchema.pre("save", async function () {
@@ -25,6 +25,8 @@ userSchema.methods.checkPassword = function (password) {
 userSchema.set("toJSON", {
   transform: (doc, user) => {
     delete user.password;
+    // Accounts made before timestamps were added: read the date from the id.
+    user.createdAt ??= doc._id.getTimestamp();
     return user;
   },
 });

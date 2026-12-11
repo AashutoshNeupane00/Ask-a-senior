@@ -14,3 +14,7 @@ See [backend/README.md](backend/README.md) to run it.
 - React (Vite) frontend: Landing, Login, Register and Terms and Conditions pages
 
 Run the backend (`cd backend && npm run dev`) and the frontend (`cd frontend && npm run dev`) in two terminals, then open http://localhost:5173.
+
+## Sprint 3
+- Login and Register pages connected to the backend
+- Dashboard showing the user's name, role and account creation date and time

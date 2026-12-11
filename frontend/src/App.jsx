@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import Navbar from "./components/Navbar.jsx";
 import Footer from "./components/Footer.jsx";
@@ -5,16 +6,46 @@ import Landing from "./pages/Landing.jsx";
 import Login from "./pages/Login.jsx";
 import Register from "./pages/Register.jsx";
 import Terms from "./pages/Terms.jsx";
+import Dashboard from "./pages/Dashboard.jsx";
+import { getMe } from "./services/api.js";
 
 export default function App() {
+  const [user, setUser] = useState(null);
+  // True while we check a saved token, so a refresh does not send you to Login.
+  const [checking, setChecking] = useState(() => Boolean(localStorage.getItem("token")));
+
+  // Stay logged in after refreshing the page.
+  useEffect(() => {
+    if (!localStorage.getItem("token")) return;
+    getMe()
+      .then((data) => setUser(data.user))
+      .catch((error) => {
+        if (error.status === 401) localStorage.removeItem("token");
+      })
+      .finally(() => setChecking(false));
+  }, []);
+
+  function handleLogin(data) {
+    localStorage.setItem("token", data.token);
+    setUser(data.user);
+  }
+
+  function handleLogout() {
+    localStorage.removeItem("token");
+    setUser(null);
+  }
+
+  if (checking) return <p className="loading">Loading...</p>;
+
   return (
     <>
-      <Navbar />
+      <Navbar user={user} onLogout={handleLogout} />
       <main>
         <Routes>
-          <Route path="/" element={<Landing />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+          <Route path="/" element={<Landing user={user} />} />
+          <Route path="/login" element={user ? <Navigate to="/dashboard" /> : <Login onLogin={handleLogin} />} />
+          <Route path="/register" element={user ? <Navigate to="/dashboard" /> : <Register onLogin={handleLogin} />} />
+          <Route path="/dashboard" element={user ? <Dashboard user={user} /> : <Navigate to="/login" />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>

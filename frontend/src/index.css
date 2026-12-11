@@ -31,3 +31,8 @@ input, select { padding: 10px; border: 1px solid #ccd0e0; border-radius: 8px; fo
 .error { background: #fdecec; color: #b42318; padding: 10px; border-radius: 8px; }
 .terms h2 { font-size: 1.1rem; margin-bottom: 4px; }
 .terms p { margin-top: 0; }
+.loading { text-align: center; }
+.dashboard { max-width: 560px; margin: 0 auto; }
+.dashboard dl div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 12px 0; border-top: 1px solid #e4e6f0; }
+.dashboard dt { font-weight: 600; color: #6b7090; }
+.dashboard dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }

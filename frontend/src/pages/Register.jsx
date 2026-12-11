@@ -1,20 +1,42 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { registerUser } from "../services/api.js";
 
-export default function Register() {
+const emptyForm = { fullName: "", collegeId: "", email: "", academicYear: "1", password: "", confirmPassword: "" };
+
+export default function Register({ onLogin }) {
+  const [form, setForm] = useState(emptyForm);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
-  // The form will be connected to the backend in Sprint 3.
-  function handleSubmit(event) {
+  const handleChange = (event) => setForm({ ...form, [event.target.name]: event.target.value });
+
+  async function handleSubmit(event) {
     event.preventDefault();
-    const { password, confirmPassword } = Object.fromEntries(new FormData(event.target));
-    setError(password === confirmPassword ? "" : "Passwords do not match");
+    setError("");
+
+    const { confirmPassword, ...details } = form;
+    if (details.password !== confirmPassword) {
+      setError("Passwords do not match");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      onLogin(await registerUser({ ...details, academicYear: Number(details.academicYear) }));
+      navigate("/dashboard");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   }
 
   const input = (label, name, type = "text", extra = {}) => (
     <label>
       {label}
-      <input type={type} name={name} required {...extra} />
+      <input type={type} name={name} value={form[name]} onChange={handleChange} required {...extra} />
     </label>
   );
 
@@ -27,7 +49,7 @@ export default function Register() {
       {input("Email", "email", "email", { maxLength: 100 })}
       <label>
         Academic year
-        <select name="academicYear">
+        <select name="academicYear" value={form.academicYear} onChange={handleChange}>
           <option value="1">1st Year</option>
           <option value="2">2nd Year</option>
           <option value="3">3rd Year</option>
@@ -40,7 +62,7 @@ export default function Register() {
         <input type="checkbox" required />
         <span>I agree to the <Link to="/terms" target="_blank">Terms and Conditions</Link></span>
       </label>
-      <button className="button">Create account</button>
+      <button className="button" disabled={loading}>{loading ? "Creating account..." : "Create account"}</button>
       <p>Already registered? <Link to="/login">Login</Link></p>
     </form>
   );

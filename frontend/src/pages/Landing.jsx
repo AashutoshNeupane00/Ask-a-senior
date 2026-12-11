@@ -8,16 +8,20 @@ const features = [
 
 const categories = ["📚 Courses", "👨‍🏫 Professors", "🏢 Hostel", "💼 Internships", "🎯 Placements"];
 
-export default function Landing() {
+export default function Landing({ user }) {
   return (
     <>
       <section className="hero">
         <h1>Got a question? <span>Ask a Senior.</span></h1>
         <p>A safe, anonymous Q&amp;A platform for college students.</p>
-        <div className="actions">
-          <Link to="/register" className="button">Get started</Link>
-          <Link to="/login" className="button light">I have an account</Link>
-        </div>
+        {user ? (
+          <p className="welcome">Welcome, {user.fullName}! <Link to="/dashboard">Go to your dashboard</Link></p>
+        ) : (
+          <div className="actions">
+            <Link to="/register" className="button">Get started</Link>
+            <Link to="/login" className="button light">I have an account</Link>
+          </div>
+        )}
       </section>
 
       <h2>What we are building</h2>
