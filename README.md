@@ -8,3 +8,9 @@ An anonymous Q&A platform for college students, where verified seniors answer ju
 - Password hashing, JWT login and role check
 
 See [backend/README.md](backend/README.md) to run it.
+
+## Sprint 2
+- Backend middleware: authentication, validation, error handling, logging and CORS
+- React (Vite) frontend: Landing, Login, Register and Terms and Conditions pages
+
+Run the backend (`cd backend && npm run dev`) and the frontend (`cd frontend && npm run dev`) in two terminals, then open http://localhost:5173.
