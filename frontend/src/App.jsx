@@ -9,6 +9,7 @@ import Terms from "./pages/Terms.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import AdminUsers from "./pages/AdminUsers.jsx";
 import Questions from "./pages/Questions.jsx";
+import AdminPanel from "./pages/AdminPanel.jsx";
 import Forbidden from "./pages/Forbidden.jsx";
 import { getMe } from "./services/api.js";
 
@@ -28,9 +29,15 @@ export default function App() {
       .finally(() => setChecking(false));
   }, []);
 
+  // Reads the latest profile, e.g. after the admin approves a senior request.
+  function refreshUser() {
+    return getMe().then((data) => setUser(data.user));
+  }
+
   function handleLogin(data) {
     localStorage.setItem("token", data.token);
     setUser(data.user);
+    refreshUser().catch(() => {});
   }
 
   function handleLogout() {
@@ -48,8 +55,9 @@ export default function App() {
           <Route path="/" element={<Landing user={user} />} />
           <Route path="/login" element={user ? <Navigate to="/dashboard" /> : <Login onLogin={handleLogin} />} />
           <Route path="/register" element={user ? <Navigate to="/dashboard" /> : <Register onLogin={handleLogin} />} />
-          <Route path="/dashboard" element={user ? <Dashboard user={user} /> : <Navigate to="/login" />} />
+          <Route path="/dashboard" element={user ? <Dashboard user={user} onRefresh={refreshUser} /> : <Navigate to="/login" />} />
           <Route path="/questions" element={user ? <Questions user={user} /> : <Navigate to="/login" />} />
+          <Route path="/admin" element={!user ? <Navigate to="/login" /> : user.role === "admin" ? <AdminPanel /> : <Forbidden />} />
           <Route
             path="/admin/users"
             element={!user ? <Navigate to="/login" /> : user.role === "admin" ? <AdminUsers /> : <Forbidden />}

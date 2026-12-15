@@ -48,9 +48,30 @@ textarea { padding: 10px; border: 1px solid #ccd0e0; border-radius: 8px; font: i
 .filters { margin: 20px 0 12px; }
 .chip { border: 0; border-radius: 20px; padding: 6px 14px; background: #eef0fb; color: #33378f; font: inherit; font-weight: 600; cursor: pointer; }
 .chip.active { background: #4f46e5; color: #fff; }
-.search { width: 100%; margin-bottom: 16px; }
-.question { margin-bottom: 14px; }
+.search { flex: 1 1 240px; }
+.search-row { margin: 0 0 16px; }
+.question { display: flex; gap: 14px; margin-bottom: 14px; }
+.question .content { flex: 1; min-width: 0; }
 .question h3 { margin: 8px 0 4px; }
-.question p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.question p { margin: 0 0 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pinned { border-color: #f2b84b; background: #fffdf6; }
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: #6b7090; font-size: .88rem; }
 .tag { background: #fff1d6; color: #8a5200; border-radius: 20px; padding: 2px 10px; font-size: .75rem; font-weight: 700; }
+.tag.pin { background: #ffe9a8; }
+.vote { align-self: flex-start; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 52px; padding: 8px; border: 1px solid #ccd0e0; border-radius: 10px; background: #fff; color: #4f46e5; font: inherit; font-weight: 700; cursor: pointer; }
+.vote.voted { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+.answer { border-left: 3px solid #4f46e5; background: #f7f8fd; padding: 10px 12px; margin: 10px 0; border-radius: 0 8px 8px 0; }
+.answer p { margin: 4px 0 8px; }
+.answer-form { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.admin-actions { margin-top: 10px; }
+.button.small { padding: 6px 12px; font-size: .85rem; }
+.button.danger { background: #fdecec; color: #b42318; }
+.verify h2 { margin: 0 0 4px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.stats .card { text-align: center; padding: 16px; margin: 0; }
+.stats b { display: block; font-size: 1.8rem; color: #4f46e5; }
+.stats span { color: #6b7090; font-size: .85rem; }
+.request { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 12px 0; border-top: 1px solid #e4e6f0; }
+.actions-inline { display: flex; gap: 8px; }
+.dashboard + .dashboard { margin-top: 16px; }
