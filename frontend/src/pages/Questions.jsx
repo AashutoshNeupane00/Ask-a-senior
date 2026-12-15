@@ -1,13 +1,103 @@
 import { useEffect, useState } from "react";
-import { getCategories, getQuestions, askQuestion } from "../services/api.js";
+import {
+  getCategories,
+  getQuestions,
+  askQuestion,
+  upvoteQuestion,
+  answerQuestion,
+  pinQuestion,
+  deleteQuestion,
+  deleteAnswer,
+} from "../services/api.js";
 
 const emptyForm = { title: "", body: "", categoryId: "" };
+
+// One question with its answers, vote button and the buttons for the user's role.
+function QuestionCard({ q, user, onChange, onError }) {
+  const [answer, setAnswer] = useState("");
+  const [anonymous, setAnonymous] = useState(false);
+
+  // Runs an action, then reloads the list. Errors are shown at the top of the page.
+  async function run(action) {
+    try {
+      await action();
+      await onChange();
+    } catch (err) {
+      onError(err.message);
+    }
+  }
+
+  async function handleAnswer(event) {
+    event.preventDefault();
+    await run(async () => {
+      await answerQuestion(q.id, { body: answer, isAnonymous: anonymous });
+      setAnswer("");
+    });
+  }
+
+  const isAdmin = user.role === "admin";
+
+  return (
+    <article className={q.isPinned ? "card question pinned" : "card question"}>
+      <button className={q.upvoted ? "vote voted" : "vote"} onClick={() => run(() => upvoteQuestion(q.id))} title="Upvote">
+        ▲<span>{q.upvotes}</span>
+      </button>
+
+      <div className="content">
+        <div className="meta">
+          {q.isPinned && <span className="tag pin">📌 Pinned</span>}
+          <span className="tag">{q.category?.name}</span>
+          <span>Asked by <b>{q.alias}</b> · {new Date(q.createdAt).toLocaleDateString("en-GB", { dateStyle: "medium" })}</span>
+        </div>
+        <h3>{q.title}</h3>
+        <p>{q.body}</p>
+
+        <p className="hint">{q.answers.length} senior answer{q.answers.length === 1 ? "" : "s"}</p>
+        {q.answers.map((a) => (
+          <div className="answer" key={a.id}>
+            <b>{a.seniorName ? `✓ Verified Senior: ${a.seniorName} (Year ${a.seniorYear})` : "✓ Verified Senior (Anonymous)"}</b>
+            <p>{a.body}</p>
+            {isAdmin && (
+              <button className="button danger small" onClick={() => window.confirm("Remove this answer?") && run(() => deleteAnswer(a.id))}>
+                Remove answer
+              </button>
+            )}
+          </div>
+        ))}
+
+        {user.role === "senior" && (
+          <form className="answer-form" onSubmit={handleAnswer}>
+            <textarea rows="3" placeholder="Share your advice..." value={answer} onChange={(event) => setAnswer(event.target.value)} minLength={10} maxLength={3000} required />
+            <div className="row">
+              <label className="check">
+                <input type="checkbox" checked={anonymous} onChange={(event) => setAnonymous(event.target.checked)} />
+                Answer anonymously
+              </label>
+              <button className="button">Post answer</button>
+            </div>
+          </form>
+        )}
+        {user.role === "junior" && <p className="hint">🔒 Only verified 3rd and 4th year seniors can answer.</p>}
+
+        {isAdmin && (
+          <div className="row admin-actions">
+            <button className="button light small" onClick={() => run(() => pinQuestion(q.id))}>{q.isPinned ? "Unpin" : "📌 Pin"}</button>
+            <button className="button danger small" onClick={() => window.confirm("Delete this question?") && run(() => deleteQuestion(q.id))}>
+              Delete question
+            </button>
+          </div>
+        )}
+      </div>
+    </article>
+  );
+}
 
 export default function Questions({ user }) {
   const [categories, setCategories] = useState([]);
   const [questions, setQuestions] = useState([]);
   const [category, setCategory] = useState(""); // "" means all topics
   const [search, setSearch] = useState("");
+  const [sort, setSort] = useState("top");
   const [form, setForm] = useState(emptyForm);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -24,11 +114,11 @@ export default function Questions({ user }) {
       .catch((err) => setError(err.message));
   }, []);
 
-  // Load the questions again whenever the filter, the search or "reload" changes.
+  // Load the questions again whenever the filter, search, sort or "reload" changes.
   useEffect(() => {
     let current = true; // ignore the answer if a newer request has started
     const timer = setTimeout(() => {
-      const params = {};
+      const params = { sort };
       if (category) params.category = category;
       if (search.trim()) params.search = search.trim();
 
@@ -42,8 +132,9 @@ export default function Questions({ user }) {
       current = false;
       clearTimeout(timer);
     };
-  }, [category, search, reload]);
+  }, [category, search, sort, reload]);
 
+  const refresh = () => setReload((n) => n + 1);
   const handleChange = (event) => setForm({ ...form, [event.target.name]: event.target.value });
 
   async function handleSubmit(event) {
@@ -54,7 +145,7 @@ export default function Questions({ user }) {
       const data = await askQuestion(form);
       setMessage(`Your question was posted anonymously as ${data.question.alias}.`);
       setForm({ ...emptyForm, categoryId: form.categoryId });
-      setReload((n) => n + 1);
+      refresh();
     } catch (err) {
       setError(err.message);
     }
@@ -98,29 +189,26 @@ export default function Questions({ user }) {
         ))}
       </div>
 
-      <input
-        className="search"
-        type="search"
-        placeholder="🔍 Search questions by keyword..."
-        value={search}
-        onChange={(event) => setSearch(event.target.value)}
-      />
+      <div className="row search-row">
+        <input
+          className="search"
+          type="search"
+          placeholder="🔍 Search questions by keyword..."
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+        />
+        <select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort by">
+          <option value="top">🔥 Most upvoted</option>
+          <option value="newest">🕒 Newest</option>
+        </select>
+      </div>
 
       {loading ? (
         <p className="loading">Loading questions...</p>
       ) : questions.length === 0 ? (
         <p className="loading">No questions found.</p>
       ) : (
-        questions.map((q) => (
-          <article className="card question" key={q.id}>
-            <div className="meta">
-              <span className="tag">{q.category?.name}</span>
-              <span>Asked by <b>{q.alias}</b> · {new Date(q.createdAt).toLocaleDateString("en-GB", { dateStyle: "medium" })}</span>
-            </div>
-            <h3>{q.title}</h3>
-            <p>{q.body}</p>
-          </article>
-        ))
+        questions.map((q) => <QuestionCard key={q.id} q={q} user={user} onChange={refresh} onError={setError} />)
       )}
     </>
   );
