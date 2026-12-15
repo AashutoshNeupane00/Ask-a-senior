@@ -26,3 +26,4 @@ async function request(path, options = {}) {
 export const registerUser = (form) => request("/auth/register", { method: "POST", body: JSON.stringify(form) });
 export const loginUser = (form) => request("/auth/login", { method: "POST", body: JSON.stringify(form) });
 export const getMe = () => request("/auth/me");
+export const getUsers = () => request("/admin/users");
