@@ -7,6 +7,8 @@ import Login from "./pages/Login.jsx";
 import Register from "./pages/Register.jsx";
 import Terms from "./pages/Terms.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
+import AdminUsers from "./pages/AdminUsers.jsx";
+import Forbidden from "./pages/Forbidden.jsx";
 import { getMe } from "./services/api.js";
 
 export default function App() {
@@ -46,6 +48,10 @@ export default function App() {
           <Route path="/login" element={user ? <Navigate to="/dashboard" /> : <Login onLogin={handleLogin} />} />
           <Route path="/register" element={user ? <Navigate to="/dashboard" /> : <Register onLogin={handleLogin} />} />
           <Route path="/dashboard" element={user ? <Dashboard user={user} /> : <Navigate to="/login" />} />
+          <Route
+            path="/admin/users"
+            element={!user ? <Navigate to="/login" /> : user.role === "admin" ? <AdminUsers /> : <Forbidden />}
+          />
           <Route path="/terms" element={<Terms />} />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>

@@ -36,3 +36,7 @@ input, select { padding: 10px; border: 1px solid #ccd0e0; border-radius: 8px; fo
 .dashboard dl div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 12px 0; border-top: 1px solid #e4e6f0; }
 .dashboard dt { font-weight: 600; color: #6b7090; }
 .dashboard dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+th, td { text-align: left; padding: 10px 8px; border-top: 1px solid #e4e6f0; white-space: nowrap; }
+th { color: #6b7090; }

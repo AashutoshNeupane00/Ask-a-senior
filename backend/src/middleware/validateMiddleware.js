@@ -23,3 +23,18 @@ export function validateLogin(req, res, next) {
   }
   next();
 }
+
+export function validateQuestion(req, res, next) {
+  const { title, body, categoryId } = req.body || {};
+
+  if (!isFilled(categoryId)) {
+    return res.status(400).json({ message: "Choose a category" });
+  }
+  if (!isFilled(title) || title.trim().length < 5 || title.trim().length > 120) {
+    return res.status(400).json({ message: "Title must be 5 to 120 characters" });
+  }
+  if (!isFilled(body) || body.trim().length < 10 || body.trim().length > 3000) {
+    return res.status(400).json({ message: "Details must be 10 to 3000 characters" });
+  }
+  next();
+}
