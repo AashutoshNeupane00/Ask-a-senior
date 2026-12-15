@@ -7,7 +7,8 @@ export default function Navbar({ user, onLogout }) {
       <nav>
         <NavLink to="/">Home</NavLink>
         {user && <NavLink to="/dashboard">Dashboard</NavLink>}
-        {user?.role === "admin" && <NavLink to="/admin/users">Users</NavLink>}
+        {user && <NavLink to="/questions">Questions</NavLink>}
+        {user?.role === "admin" && <NavLink to="/admin">Admin</NavLink>}
         {user ? (
           <button className="button light" onClick={onLogout}>Log out</button>
         ) : (

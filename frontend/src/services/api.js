@@ -27,3 +27,14 @@ export const registerUser = (form) => request("/auth/register", { method: "POST"
 export const loginUser = (form) => request("/auth/login", { method: "POST", body: JSON.stringify(form) });
 export const getMe = () => request("/auth/me");
 export const getUsers = () => request("/admin/users");
+export const getCategories = () => request("/categories");
+export const getQuestions = (params = {}) => request("/questions?" + new URLSearchParams(params));
+export const upvoteQuestion = (id) => request(`/questions/${id}/upvote`, { method: "POST" });
+export const answerQuestion = (id, form) => request(`/questions/${id}/answers`, { method: "POST", body: JSON.stringify(form) });
+export const requestVerification = (year) => request("/auth/verification", { method: "POST", body: JSON.stringify({ year }) });
+export const getAdminDashboard = () => request("/admin/dashboard");
+export const decideVerification = (id, status) => request(`/admin/verifications/${id}`, { method: "PATCH", body: JSON.stringify({ status }) });
+export const pinQuestion = (id) => request(`/admin/questions/${id}/pin`, { method: "PATCH" });
+export const deleteQuestion = (id) => request(`/admin/questions/${id}`, { method: "DELETE" });
+export const deleteAnswer = (id) => request(`/admin/answers/${id}`, { method: "DELETE" });
+export const askQuestion = (form) => request("/questions", { method: "POST", body: JSON.stringify(form) });

@@ -8,6 +8,10 @@ const questionSchema = new mongoose.Schema(
     category: { type: mongoose.Schema.Types.ObjectId, ref: "Category", required: true },
     title: { type: String, required: true, trim: true, maxlength: 120 },
     body: { type: String, required: true, trim: true, maxlength: 3000 },
+    upvotesCount: { type: Number, default: 0 },
+    isPinned: { type: Boolean, default: false },
+    // "removed" questions are hidden but kept, so the moderation log still makes sense.
+    status: { type: String, enum: ["active", "removed"], default: "active" },
   },
   { timestamps: true }
 );
