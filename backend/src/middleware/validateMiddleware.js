@@ -1,3 +1,5 @@
+import mongoose from "mongoose";
+
 const isFilled = (value) => typeof value === "string" && value.trim() !== "";
 
 export function validateRegister(req, res, next) {
@@ -35,6 +37,31 @@ export function validateQuestion(req, res, next) {
   }
   if (!isFilled(body) || body.trim().length < 10 || body.trim().length > 3000) {
     return res.status(400).json({ message: "Details must be 10 to 3000 characters" });
+  }
+  next();
+}
+
+export function validateAnswer(req, res, next) {
+  const { body } = req.body || {};
+
+  if (!isFilled(body) || body.trim().length < 10 || body.trim().length > 3000) {
+    return res.status(400).json({ message: "Answer must be 10 to 3000 characters" });
+  }
+  next();
+}
+
+// Only 3rd and 4th year students can ask to become a senior.
+export function validateVerification(req, res, next) {
+  if (![3, 4].includes(Number(req.body?.year))) {
+    return res.status(400).json({ message: "Only 3rd and 4th year students can be verified" });
+  }
+  next();
+}
+
+// Checks that :id in the URL looks like a real database id.
+export function validateId(req, res, next) {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(400).json({ message: "Invalid id" });
   }
   next();
 }
