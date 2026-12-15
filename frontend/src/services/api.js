@@ -27,3 +27,6 @@ export const registerUser = (form) => request("/auth/register", { method: "POST"
 export const loginUser = (form) => request("/auth/login", { method: "POST", body: JSON.stringify(form) });
 export const getMe = () => request("/auth/me");
 export const getUsers = () => request("/admin/users");
+export const getCategories = () => request("/categories");
+export const getQuestions = (params = {}) => request("/questions?" + new URLSearchParams(params));
+export const askQuestion = (form) => request("/questions", { method: "POST", body: JSON.stringify(form) });
