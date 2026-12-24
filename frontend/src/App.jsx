@@ -10,6 +10,7 @@ import Dashboard from "./pages/Dashboard.jsx";
 import AdminUsers from "./pages/AdminUsers.jsx";
 import Questions from "./pages/Questions.jsx";
 import AdminPanel from "./pages/AdminPanel.jsx";
+import AdminCategories from "./pages/AdminCategories.jsx";
 import Profile from "./pages/Profile.jsx";
 import Forbidden from "./pages/Forbidden.jsx";
 import { getMe } from "./services/api.js";
@@ -63,6 +64,10 @@ export default function App() {
           <Route
             path="/admin/users"
             element={!user ? <Navigate to="/login" /> : user.role === "admin" ? <AdminUsers /> : <Forbidden />}
+          />
+          <Route
+            path="/admin/categories"
+            element={!user ? <Navigate to="/login" /> : user.role === "admin" ? <AdminCategories /> : <Forbidden />}
           />
           <Route path="/terms" element={<Terms />} />
           <Route path="*" element={<Navigate to="/" />} />
