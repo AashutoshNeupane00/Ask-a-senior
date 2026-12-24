@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { requestVerification } from "../services/api.js";
+import Avatar from "../components/Avatar.jsx";
 
 export default function Dashboard({ user, onRefresh }) {
   const [year, setYear] = useState("3");
@@ -39,7 +40,7 @@ export default function Dashboard({ user, onRefresh }) {
     <>
       <section className="card dashboard">
         <h1>Dashboard</h1>
-        <p>Welcome, {user.fullName}!</p>
+        <p className="welcome-row"><Avatar user={user} size="lg" /> Welcome, {user.fullName}!</p>
         <dl>
           {details.map(([label, value]) => (
             <div key={label}>

@@ -75,3 +75,13 @@ textarea { padding: 10px; border: 1px solid #ccd0e0; border-radius: 8px; font: i
 .request { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 12px 0; border-top: 1px solid #e4e6f0; }
 .actions-inline { display: flex; gap: 8px; }
 .dashboard + .dashboard { margin-top: 16px; }
+
+/* Profile pictures */
+.avatar { border-radius: 50%; object-fit: cover; background: #dbe4ff; color: #2b3a8c; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
+.avatar-sm { width: 34px; height: 34px; font-size: 0.9rem; }
+.avatar-lg { width: 72px; height: 72px; font-size: 1.6rem; }
+.nav-profile { display: inline-flex; align-items: center; padding: 0; }
+.welcome-row { display: flex; align-items: center; gap: 0.75rem; }
+.picture-row { display: flex; align-items: center; gap: 1rem; }
+.picture-row > div { display: flex; flex-direction: column; }
+.profile-page { display: grid; gap: 1.5rem; }
