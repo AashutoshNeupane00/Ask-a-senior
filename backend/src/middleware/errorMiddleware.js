@@ -14,6 +14,9 @@ export function errorHandler(error, req, res, next) {
   if (error.type === "entity.parse.failed") {
     return res.status(400).json({ message: "Request body is not valid JSON" });
   }
+  if (error.status && error.status < 500) {
+    return res.status(error.status).json({ message: error.message });
+  }
   console.error(error);
   res.status(500).json({ message: "Server error" });
 }
