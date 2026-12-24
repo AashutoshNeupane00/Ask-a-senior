@@ -8,6 +8,8 @@ const userSchema = new mongoose.Schema({
   password: { type: String, required: true, select: false },
   role: { type: String, enum: ["junior", "senior", "admin"], default: "junior" },
   academicYear: { type: Number, required: true, enum: [1, 2, 3, 4] },
+  // Path of the uploaded picture, e.g. /uploads/abc.png. Required for users, optional for admins.
+  profilePicture: { type: String, default: null },
 }, { timestamps: true }); // adds createdAt and updatedAt
 
 // Hash the password before saving it.
