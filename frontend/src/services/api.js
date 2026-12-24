@@ -50,8 +50,8 @@ export const updateQuestion = (id, form) => request(`/questions/${id}`, { method
 export const deleteMyQuestion = (id) => request(`/questions/${id}`, { method: "DELETE" });
 export const updateAnswer = (id, form) => request(`/answers/${id}`, { method: "PUT", body: JSON.stringify(form) });
 export const deleteMyAnswer = (id) => request(`/answers/${id}`, { method: "DELETE" });
-export const createCategory = (form) => request("/admin/categories", { method: "POST", body: JSON.stringify(form) });
-export const updateCategory = (id, form) => request(`/admin/categories/${id}`, { method: "PUT", body: JSON.stringify(form) });
+export const createCategory = (formData) => request("/admin/categories", { method: "POST", body: formData });
+export const updateCategory = (id, formData) => request(`/admin/categories/${id}`, { method: "PUT", body: formData });
 export const removeCategory = (id) => request(`/admin/categories/${id}`, { method: "DELETE" });
 export const changeUserRole = (id, role) => request(`/admin/users/${id}/role`, { method: "PATCH", body: JSON.stringify({ role }) });
 export const removeUser = (id) => request(`/admin/users/${id}`, { method: "DELETE" });

@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import MaskArt from "../components/art/MaskArt.jsx";
 import { registerUser } from "../services/api.js";
 
 const emptyForm = { fullName: "", collegeId: "", email: "", academicYear: "1", password: "", confirmPassword: "" };
@@ -74,10 +73,6 @@ export default function Register({ onLogin }) {
 
   return (
     <div className="auth">
-      <aside className="auth-art">
-        <MaskArt />
-        <p>Your name stays hidden. Questions are posted under a random alias.</p>
-      </aside>
     <form className="card form" onSubmit={handleSubmit}>
       <h1>Create your account</h1>
       {error && <p className="error" role="alert">{error}</p>}

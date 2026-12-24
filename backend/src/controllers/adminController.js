@@ -93,28 +93,42 @@ export async function removeAnswer(req, res) {
 
 export async function createCategory(req, res) {
   const { name, description } = req.body;
-  const category = await Category.create({ name: name.trim(), description: description.trim() });
+  const category = await Category.create({
+    name: name.trim(),
+    description: description.trim(),
+    image: req.file ? `/uploads/${req.file.filename}` : null,
+  });
   res.status(201).json({ category });
 }
 
 export async function updateCategory(req, res) {
   const { name, description } = req.body;
-  const category = await Category.findByIdAndUpdate(
-    req.params.id,
-    { name: name.trim(), description: description.trim() },
-    { new: true, runValidators: true }
-  );
+  const category = await Category.findById(req.params.id);
   if (!category) return res.status(404).json({ message: "Category not found" });
+
+  const oldImage = category.image;
+
+  category.name = name.trim();
+  category.description = description.trim();
+  if (req.file) category.image = `/uploads/${req.file.filename}`;
+
+  await category.save();
+
+  if (req.file && oldImage) deleteUpload(oldImage);
+
   res.json({ category });
 }
 
-// A category that still has questions cannot be deleted, so no question loses its topic.
+// A category that still has questions cannot be deleted.
 export async function deleteCategory(req, res) {
   if (await Question.exists({ category: req.params.id })) {
     return res.status(409).json({ message: "This category still has questions, so it cannot be deleted" });
   }
   const category = await Category.findByIdAndDelete(req.params.id);
   if (!category) return res.status(404).json({ message: "Category not found" });
+
+  if (category.image) deleteUpload(category.image);
+
   res.json({ message: "Category deleted" });
 }
 

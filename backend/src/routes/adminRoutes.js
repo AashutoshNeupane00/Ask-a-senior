@@ -13,6 +13,7 @@ import {
   deleteUser,
 } from "../controllers/adminController.js";
 import { protect, authorize } from "../middleware/authMiddleware.js";
+import { uploadImage } from "../middleware/uploadMiddleware.js";
 import { validateId, validateCategory, validateRoleChange } from "../middleware/validateMiddleware.js";
 
 const router = Router();
@@ -24,8 +25,8 @@ router.get("/users", listUsers);
 router.patch("/users/:id/role", validateId, validateRoleChange, changeUserRole);
 router.delete("/users/:id", validateId, deleteUser);
 router.get("/dashboard", dashboard);
-router.post("/categories", validateCategory, createCategory);
-router.put("/categories/:id", validateId, validateCategory, updateCategory);
+router.post("/categories", uploadImage("image"), validateCategory, createCategory);
+router.put("/categories/:id", validateId, uploadImage("image"), validateCategory, updateCategory);
 router.delete("/categories/:id", validateId, deleteCategory);
 router.patch("/verifications/:id", validateId, decideVerification);
 router.patch("/questions/:id/pin", validateId, togglePin);
