@@ -12,7 +12,8 @@ export async function register(req, res) {
   const { collegeId, fullName, email, password, academicYear } = req.body;
 
   // Role is not taken from the request, so everyone starts as a junior.
-  const user = await User.create({ collegeId, fullName, email, password, academicYear });
+  const profilePicture = `/uploads/${req.file.filename}`; // checked by requireProfilePicture
+  const user = await User.create({ collegeId, fullName, email, password, academicYear, profilePicture });
   res.status(201).json({ token: signToken(user), user });
 }
 

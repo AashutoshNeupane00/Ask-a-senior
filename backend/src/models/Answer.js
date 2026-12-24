@@ -7,6 +7,7 @@ const answerSchema = new mongoose.Schema(
     // When true, the senior's name is hidden from other users.
     isAnonymous: { type: Boolean, default: false },
     body: { type: String, required: true, trim: true, maxlength: 3000 },
+    editedAt: Date, // set when the senior edits their answer
   },
   { timestamps: { createdAt: true, updatedAt: false } }
 );

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { requestVerification } from "../services/api.js";
+import Avatar from "../components/Avatar.jsx";
 
 export default function Dashboard({ user, onRefresh }) {
   const [year, setYear] = useState("3");
@@ -36,10 +37,10 @@ export default function Dashboard({ user, onRefresh }) {
   const waiting = user.verification === "pending";
 
   return (
-    <>
+    <div className="two-col">
       <section className="card dashboard">
         <h1>Dashboard</h1>
-        <p>Welcome, {user.fullName}!</p>
+        <p className="welcome-row"><Avatar user={user} size="lg" /> Welcome, {user.fullName}!</p>
         <dl>
           {details.map(([label, value]) => (
             <div key={label}>
@@ -58,7 +59,7 @@ export default function Dashboard({ user, onRefresh }) {
           {message && <p className="success" role="status">{message}</p>}
           {error && <p className="error" role="alert">{error}</p>}
           {waiting ? (
-            <p>Your request is waiting for the admin. ⏳</p>
+            <p>Your request is waiting for the admin.</p>
           ) : (
             <form className="row" onSubmit={handleVerify}>
               <select value={year} onChange={(event) => setYear(event.target.value)}>
@@ -70,6 +71,6 @@ export default function Dashboard({ user, onRefresh }) {
           )}
         </section>
       )}
-    </>
+    </div>
   );
 }

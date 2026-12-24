@@ -10,6 +10,7 @@ const questionSchema = new mongoose.Schema(
     body: { type: String, required: true, trim: true, maxlength: 3000 },
     upvotesCount: { type: Number, default: 0 },
     isPinned: { type: Boolean, default: false },
+    editedAt: Date, // set when the asker edits the question
     // "removed" questions are hidden but kept, so the moderation log still makes sense.
     status: { type: String, enum: ["active", "removed"], default: "active" },
   },

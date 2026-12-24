@@ -1,44 +1,88 @@
 import { Link } from "react-router-dom";
 
-const features = [
-  { icon: "🕶️", title: "Ask anonymously", text: "Juniors ask without showing their name to other students." },
-  { icon: "✅", title: "Verified seniors", text: "Only verified 3rd and 4th year students will answer." },
-  { icon: "🔺", title: "Upvote what helps", text: "The most useful questions rise to the top." },
+const steps = [
+  ["Create an account", "Register using your college details."],
+  ["Ask a question", "Choose a category and post your question anonymously."],
+  ["Get an answer", "Verified senior students can share their experience and advice."],
 ];
 
-const categories = ["📚 Courses", "👨‍🏫 Professors", "🏢 Hostel", "💼 Internships", "🎯 Placements"];
+const topics = ["Courses", "Professors", "Hostel", "Internships", "Placements"];
 
 export default function Landing({ user }) {
   return (
     <>
       <section className="hero">
-        <h1>Got a question? <span>Ask a Senior.</span></h1>
-        <p>A safe, anonymous Q&amp;A platform for college students.</p>
-        {user ? (
-          <p className="welcome">Welcome, {user.fullName}! <Link to="/dashboard">Go to your dashboard</Link></p>
-        ) : (
+        <div className="hero-text">
+          <h1>Ask a Senior</h1>
+          <p className="lead">
+            A platform where junior students can ask questions and get advice
+            from verified senior students. Share your doubts and learn from
+            the experiences of others in your college.
+          </p>
+
           <div className="actions">
-            <Link to="/register" className="button">Get started</Link>
-            <Link to="/login" className="button light">I have an account</Link>
+            {user ? (
+              <>
+                <Link to="/questions" className="button">Browse questions</Link>
+                <Link to="/dashboard" className="button light">Dashboard</Link>
+              </>
+            ) : (
+              <>
+                <Link to="/register" className="button">Create account</Link>
+                <Link to="/login" className="button light">Log in</Link>
+              </>
+            )}
           </div>
-        )}
+        </div>
       </section>
 
-      <h2>What we are building</h2>
-      <section className="grid">
-        {features.map((feature) => (
-          <article className="card" key={feature.title}>
-            <div className="icon">{feature.icon}</div>
-            <h3>{feature.title}</h3>
-            <p>{feature.text}</p>
-          </article>
-        ))}
+      <section className="how">
+        <h2>How it works</h2>
+        <ol className="steps">
+          {steps.map(([title, text]) => (
+            <li key={title}>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
-      <h2>Topics</h2>
-      <ul className="chips">
-        {categories.map((category) => <li key={category}>{category}</li>)}
-      </ul>
+      <section className="sample" aria-label="Example question and answer">
+        <div>
+          <h2>Question categories</h2>
+          <p className="lead">
+            Students can ask questions about different parts of college life.
+          </p>
+          <ul className="chips">
+            {topics.map((topic) => (
+              <li key={topic}>{topic}</li>
+            ))}
+          </ul>
+        </div>
+
+        <article className="question">
+          <div className="vote" aria-hidden="true">▲<span>14</span></div>
+          <div className="content">
+            <div className="meta">
+              <span className="tag">Hostel</span>
+              <span>Asked by <b>CuriousFox</b></span>
+            </div>
+            <h3>Is it worth taking a hostel room in first year?</h3>
+            <p>
+              I live 40 minutes away and I cannot decide. What changed for you
+              after you moved in?
+            </p>
+            <div className="answer">
+              <b>Verified senior, year 4</b>
+              <p>
+                Staying in a hostel can help you meet other students and
+                participate in group study.
+              </p>
+            </div>
+          </div>
+        </article>
+      </section>
     </>
   );
 }

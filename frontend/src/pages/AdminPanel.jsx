@@ -62,7 +62,7 @@ export default function AdminPanel() {
           </section>
 
           <p>
-            <Link to="/admin/users">View all users</Link> · <Link to="/questions">Moderate questions</Link>
+            <Link to="/admin/users">Manage users</Link> · <Link to="/admin/categories">Manage categories</Link> · <Link to="/questions">Moderate questions</Link>
           </p>
         </>
       )}

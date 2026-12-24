@@ -10,6 +10,8 @@ import Dashboard from "./pages/Dashboard.jsx";
 import AdminUsers from "./pages/AdminUsers.jsx";
 import Questions from "./pages/Questions.jsx";
 import AdminPanel from "./pages/AdminPanel.jsx";
+import AdminCategories from "./pages/AdminCategories.jsx";
+import Profile from "./pages/Profile.jsx";
 import Forbidden from "./pages/Forbidden.jsx";
 import { getMe } from "./services/api.js";
 
@@ -56,11 +58,16 @@ export default function App() {
           <Route path="/login" element={user ? <Navigate to="/dashboard" /> : <Login onLogin={handleLogin} />} />
           <Route path="/register" element={user ? <Navigate to="/dashboard" /> : <Register onLogin={handleLogin} />} />
           <Route path="/dashboard" element={user ? <Dashboard user={user} onRefresh={refreshUser} /> : <Navigate to="/login" />} />
+          <Route path="/profile" element={user ? <Profile user={user} onRefresh={refreshUser} /> : <Navigate to="/login" />} />
           <Route path="/questions" element={user ? <Questions user={user} /> : <Navigate to="/login" />} />
           <Route path="/admin" element={!user ? <Navigate to="/login" /> : user.role === "admin" ? <AdminPanel /> : <Forbidden />} />
           <Route
             path="/admin/users"
             element={!user ? <Navigate to="/login" /> : user.role === "admin" ? <AdminUsers /> : <Forbidden />}
+          />
+          <Route
+            path="/admin/categories"
+            element={!user ? <Navigate to="/login" /> : user.role === "admin" ? <AdminCategories /> : <Forbidden />}
           />
           <Route path="/terms" element={<Terms />} />
           <Route path="*" element={<Navigate to="/" />} />

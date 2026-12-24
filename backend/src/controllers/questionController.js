@@ -7,19 +7,21 @@ import Upvote from "../models/Upvote.js";
 import { randomAlias } from "../utils/alias.js";
 
 // A senior's name is only shown when the answer is not anonymous.
-function publicAnswer(answer) {
+function publicAnswer(answer, userId) {
   const hidden = answer.isAnonymous;
   return {
     id: answer._id,
     body: answer.body,
     createdAt: answer.createdAt,
+    edited: Boolean(answer.editedAt),
+    isMine: String(answer.user?._id ?? answer.user) === String(userId),
     seniorName: hidden ? null : answer.user?.fullName,
     seniorYear: hidden ? null : answer.user?.academicYear,
   };
 }
 
 // What other users are allowed to see. There is no user id or real name of the asker here.
-function publicQuestion(question, answers = [], upvoted = false) {
+function publicQuestion(question, { answers = [], upvoted = false, userId } = {}) {
   return {
     id: question._id,
     title: question.title,
@@ -29,8 +31,11 @@ function publicQuestion(question, answers = [], upvoted = false) {
     upvotes: question.upvotesCount,
     isPinned: question.isPinned,
     upvoted,
+    // Only tells the viewer whether it is their own question. It never says who else asked.
+    isMine: String(question.user) === String(userId),
+    edited: Boolean(question.editedAt),
     createdAt: question.createdAt,
-    answers: answers.map(publicAnswer),
+    answers: answers.map((a) => publicAnswer(a, userId)),
   };
 }
 
@@ -55,7 +60,7 @@ export async function createQuestion(req, res) {
 
   const question = await Question.create({ user: req.user._id, alias: alias._id, category: category._id, title, body });
 
-  res.status(201).json({ question: publicQuestion({ ...question.toObject(), category, alias }) });
+  res.status(201).json({ question: publicQuestion({ ...question.toObject(), category, alias }, { userId: req.user._id }) });
 }
 
 // Optional: ?category=<id>&search=<words>&sort=top|newest   (pinned questions always come first)
@@ -89,7 +94,11 @@ export async function listQuestions(req, res) {
   res.json({
     count: questions.length,
     questions: questions.map((q) =>
-      publicQuestion(q, answers.filter((a) => String(a.question) === String(q._id)), voted.has(String(q._id)))
+      publicQuestion(q, {
+        answers: answers.filter((a) => String(a.question) === String(q._id)),
+        upvoted: voted.has(String(q._id)),
+        userId: req.user._id,
+      })
     ),
   });
 }
@@ -131,5 +140,66 @@ export async function addAnswer(req, res) {
     isAnonymous: req.body.isAnonymous === true,
   });
 
-  res.status(201).json({ answer: publicAnswer({ ...answer.toObject(), user: req.user }) });
+  res.status(201).json({ answer: publicAnswer({ ...answer.toObject(), user: req.user }, req.user._id) });
+}
+
+// UPDATE: only the junior who asked can edit their own question.
+export async function updateQuestion(req, res) {
+  const { title, body, categoryId } = req.body;
+
+  if (!mongoose.isValidObjectId(categoryId) || !(await Category.exists({ _id: categoryId }))) {
+    return res.status(400).json({ message: "Choose a valid category" });
+  }
+  const question = await Question.findOne({ _id: req.params.id, status: "active" });
+  if (!question) return res.status(404).json({ message: "Question not found" });
+  if (String(question.user) !== String(req.user._id)) {
+    return res.status(403).json({ message: "You can only edit your own questions" });
+  }
+
+  question.title = title;
+  question.body = body;
+  question.category = categoryId;
+  question.editedAt = new Date();
+  await question.save();
+  res.json({ message: "Question updated" });
+}
+
+// DELETE: only the junior who asked can delete their own question. (Admins use the admin route.)
+export async function deleteOwnQuestion(req, res) {
+  const question = await Question.findOne({ _id: req.params.id, status: "active" });
+  if (!question) return res.status(404).json({ message: "Question not found" });
+  if (String(question.user) !== String(req.user._id)) {
+    return res.status(403).json({ message: "You can only delete your own questions" });
+  }
+
+  question.status = "removed";
+  await question.save();
+  res.json({ message: "Question deleted" });
+}
+
+// UPDATE: a senior can edit only their own answer.
+export async function updateAnswer(req, res) {
+  const answer = await Answer.findById(req.params.id);
+  if (!answer) return res.status(404).json({ message: "Answer not found" });
+  if (String(answer.user) !== String(req.user._id)) {
+    return res.status(403).json({ message: "You can only edit your own answers" });
+  }
+
+  answer.body = req.body.body;
+  if (typeof req.body.isAnonymous === "boolean") answer.isAnonymous = req.body.isAnonymous;
+  answer.editedAt = new Date();
+  await answer.save();
+  res.json({ message: "Answer updated" });
+}
+
+// DELETE: a senior can delete only their own answer. (Admins use the admin route.)
+export async function deleteOwnAnswer(req, res) {
+  const answer = await Answer.findById(req.params.id);
+  if (!answer) return res.status(404).json({ message: "Answer not found" });
+  if (String(answer.user) !== String(req.user._id)) {
+    return res.status(403).json({ message: "You can only delete your own answers" });
+  }
+
+  await answer.deleteOne();
+  res.json({ message: "Answer deleted" });
 }
