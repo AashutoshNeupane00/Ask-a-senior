@@ -1,8 +1,12 @@
+import Alias from "../models/Alias.js";
 import Answer from "../models/Answer.js";
+import Category from "../models/Category.js";
 import ModerationLog from "../models/ModerationLog.js";
 import Question from "../models/Question.js";
 import SeniorVerification from "../models/SeniorVerification.js";
+import Upvote from "../models/Upvote.js";
 import User from "../models/User.js";
+import { deleteUpload } from "../utils/files.js";
 
 const log = (admin, question, action) => ModerationLog.create({ admin: admin._id, question, action });
 
@@ -83,4 +87,70 @@ export async function removeAnswer(req, res) {
 
   await log(req.user, answer.question, "remove_answer");
   res.json({ message: "Answer removed" });
+}
+
+// ---- Categories: create, update and delete topics ----
+
+export async function createCategory(req, res) {
+  const { name, description } = req.body;
+  const category = await Category.create({ name: name.trim(), description: description.trim() });
+  res.status(201).json({ category });
+}
+
+export async function updateCategory(req, res) {
+  const { name, description } = req.body;
+  const category = await Category.findByIdAndUpdate(
+    req.params.id,
+    { name: name.trim(), description: description.trim() },
+    { new: true, runValidators: true }
+  );
+  if (!category) return res.status(404).json({ message: "Category not found" });
+  res.json({ category });
+}
+
+// A category that still has questions cannot be deleted, so no question loses its topic.
+export async function deleteCategory(req, res) {
+  if (await Question.exists({ category: req.params.id })) {
+    return res.status(409).json({ message: "This category still has questions, so it cannot be deleted" });
+  }
+  const category = await Category.findByIdAndDelete(req.params.id);
+  if (!category) return res.status(404).json({ message: "Category not found" });
+  res.json({ message: "Category deleted" });
+}
+
+// ---- Users: change a role, delete an account ----
+
+export async function changeUserRole(req, res) {
+  const user = await User.findById(req.params.id);
+  if (!user) return res.status(404).json({ message: "User not found" });
+  if (user.role === "admin") return res.status(403).json({ message: "Admin accounts cannot be changed" });
+  if (req.body.role === "senior" && user.academicYear < 3) {
+    return res.status(400).json({ message: "Only 3rd and 4th year students can be seniors" });
+  }
+
+  user.role = req.body.role;
+  await user.save();
+  res.json({ user });
+}
+
+export async function deleteUser(req, res) {
+  const user = await User.findById(req.params.id);
+  if (!user) return res.status(404).json({ message: "User not found" });
+  if (user.role === "admin") return res.status(403).json({ message: "Admin accounts cannot be deleted" });
+
+  // Take back the votes this user gave, then clear everything they own.
+  const votes = await Upvote.find({ user: user._id }, "question");
+  if (votes.length) {
+    await Question.updateMany({ _id: { $in: votes.map((v) => v.question) } }, { $inc: { upvotesCount: -1 } });
+  }
+  await Upvote.deleteMany({ user: user._id });
+  await Answer.deleteMany({ user: user._id });
+  await SeniorVerification.deleteMany({ user: user._id });
+  // Their questions stay hidden (not erased) so the moderation log still makes sense.
+  await Question.updateMany({ user: user._id }, { status: "removed" });
+  await Alias.deleteMany({ user: user._id });
+
+  deleteUpload(user.profilePicture);
+  await user.deleteOne();
+  res.json({ message: "User deleted" });
 }
