@@ -46,3 +46,12 @@ export const askQuestion = (form) => request("/questions", { method: "POST", bod
 export const updateProfile = (formData) => request("/users/me", { method: "PUT", body: formData });
 export const changePassword = (form) => request("/users/me/password", { method: "PUT", body: JSON.stringify(form) });
 export const removeProfilePicture = () => request("/users/me/picture", { method: "DELETE" });
+export const updateQuestion = (id, form) => request(`/questions/${id}`, { method: "PUT", body: JSON.stringify(form) });
+export const deleteMyQuestion = (id) => request(`/questions/${id}`, { method: "DELETE" });
+export const updateAnswer = (id, form) => request(`/answers/${id}`, { method: "PUT", body: JSON.stringify(form) });
+export const deleteMyAnswer = (id) => request(`/answers/${id}`, { method: "DELETE" });
+export const createCategory = (form) => request("/admin/categories", { method: "POST", body: JSON.stringify(form) });
+export const updateCategory = (id, form) => request(`/admin/categories/${id}`, { method: "PUT", body: JSON.stringify(form) });
+export const removeCategory = (id) => request(`/admin/categories/${id}`, { method: "DELETE" });
+export const changeUserRole = (id, role) => request(`/admin/users/${id}/role`, { method: "PATCH", body: JSON.stringify({ role }) });
+export const removeUser = (id) => request(`/admin/users/${id}`, { method: "DELETE" });
