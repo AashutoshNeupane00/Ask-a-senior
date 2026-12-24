@@ -1,4 +1,8 @@
-const API_URL = "http://localhost:5001/api";
+const SERVER_URL = "http://localhost:5001";
+const API_URL = SERVER_URL + "/api";
+
+// Turns a saved path like /uploads/abc.png into a full address for <img src>.
+export const imageUrl = (path) => (path ? SERVER_URL + path : null);
 
 async function request(path, options = {}) {
   const token = localStorage.getItem("token");
@@ -8,7 +12,8 @@ async function request(path, options = {}) {
     response = await fetch(API_URL + path, {
       ...options,
       headers: {
-        "Content-Type": "application/json",
+        // A FormData body (file upload) sets its own Content-Type, so only JSON bodies get one.
+        ...(!(options.body instanceof FormData) && { "Content-Type": "application/json" }),
         ...(token && { Authorization: `Bearer ${token}` }),
       },
     });
@@ -23,7 +28,7 @@ async function request(path, options = {}) {
   return data;
 }
 
-export const registerUser = (form) => request("/auth/register", { method: "POST", body: JSON.stringify(form) });
+export const registerUser = (formData) => request("/auth/register", { method: "POST", body: formData });
 export const loginUser = (form) => request("/auth/login", { method: "POST", body: JSON.stringify(form) });
 export const getMe = () => request("/auth/me");
 export const getUsers = () => request("/admin/users");
@@ -38,3 +43,6 @@ export const pinQuestion = (id) => request(`/admin/questions/${id}/pin`, { metho
 export const deleteQuestion = (id) => request(`/admin/questions/${id}`, { method: "DELETE" });
 export const deleteAnswer = (id) => request(`/admin/answers/${id}`, { method: "DELETE" });
 export const askQuestion = (form) => request("/questions", { method: "POST", body: JSON.stringify(form) });
+export const updateProfile = (formData) => request("/users/me", { method: "PUT", body: formData });
+export const changePassword = (form) => request("/users/me/password", { method: "PUT", body: JSON.stringify(form) });
+export const removeProfilePicture = () => request("/users/me/picture", { method: "DELETE" });
