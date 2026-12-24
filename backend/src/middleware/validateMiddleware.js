@@ -107,3 +107,24 @@ export function validatePasswordChange(req, res, next) {
   }
   next();
 }
+
+// Categories (admin): a short name and a short description.
+export function validateCategory(req, res, next) {
+  const { name, description } = req.body || {};
+
+  if (!isFilled(name) || name.trim().length < 2 || name.trim().length > 30) {
+    return res.status(400).json({ message: "Category name must be 2 to 30 characters" });
+  }
+  if (!isFilled(description) || description.trim().length < 3 || description.trim().length > 100) {
+    return res.status(400).json({ message: "Description must be 3 to 100 characters" });
+  }
+  next();
+}
+
+// Admins can only switch an account between junior and senior.
+export function validateRoleChange(req, res, next) {
+  if (!["junior", "senior"].includes(req.body?.role)) {
+    return res.status(400).json({ message: "Role must be junior or senior" });
+  }
+  next();
+}
